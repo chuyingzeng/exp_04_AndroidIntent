@@ -91,12 +91,15 @@ fun IntentToolboxScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 )
             }
             ToolButton(R.string.exp2_mail, R.string.exp2_mail_desc) {
-                // ACTION_SENDTO + mailto 协议，适合预填邮件内容；如需附件应改用 ACTION_SEND
+                // mailto 属于 opaque URI，主题与正文需编码进查询参数，
+                // Gmail 等客户端不会读取 EXTRA_SUBJECT / EXTRA_TEXT
+                val subject = Uri.encode("关于 Intent 实验的邮件")
+                val body = Uri.encode("这是一封由隐式 Intent 预填的邮件。")
                 context.startIntentSafely(
-                    Intent(Intent.ACTION_SENDTO, "mailto:service@example.com".toUri()).apply {
-                        putExtra(Intent.EXTRA_SUBJECT, "关于 Intent 实验的邮件")
-                        putExtra(Intent.EXTRA_TEXT, "这是一封由隐式 Intent 预填的邮件。")
-                    }
+                    Intent(
+                        Intent.ACTION_SENDTO,
+                        "mailto:service@example.com?subject=$subject&body=$body".toUri()
+                    )
                 )
             }
             ToolButton(R.string.exp2_share, R.string.exp2_share_desc) {
